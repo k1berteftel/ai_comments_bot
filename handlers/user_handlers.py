@@ -4,6 +4,7 @@ from aiogram.types import Message, CallbackQuery
 from aiogram_dialog import DialogManager, StartMode
 
 from database.action_data_class import DataInteraction
+from config_data.config import Config, load_config
 from states.state_groups import startSG
 
 
@@ -20,8 +21,8 @@ async def start_dialog(msg: Message, dialog_manager: DialogManager, session: Dat
         if args in ids:
             await session.add_admin(msg.from_user.id, msg.from_user.full_name)
             await session.del_link(args)
-    # if msg.from_user.id not in [admin.user_id for admin in await session.get_admins()]:
-    #     return
+    if msg.from_user.id not in [admin.user_id for admin in await session.get_admins()] + config.bot.user_id:
+        return
     if dialog_manager.has_context():
         await dialog_manager.done()
         try:
