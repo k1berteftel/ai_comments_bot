@@ -7,6 +7,7 @@ from database.action_data_class import DataInteraction
 from config_data.config import Config, load_config
 from states.state_groups import startSG
 
+config: Config = load_config()
 
 user_router = Router()
 
@@ -21,7 +22,7 @@ async def start_dialog(msg: Message, dialog_manager: DialogManager, session: Dat
         if args in ids:
             await session.add_admin(msg.from_user.id, msg.from_user.full_name)
             await session.del_link(args)
-    if msg.from_user.id not in [admin.user_id for admin in await session.get_admins()] + config.bot.user_id:
+    if msg.from_user.id not in [admin.user_id for admin in await session.get_admins()] + config.bot.admin_ids:
         return
     if dialog_manager.has_context():
         await dialog_manager.done()
